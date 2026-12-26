@@ -117,7 +117,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
-const $=i=>document.getElementById(i),B=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),B=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(pointer:coarse)').matches;
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 /* Pasta süsleri */
@@ -139,23 +139,41 @@ $('name').oninput=e=>store.set('mum-isim',e.target.value);
 $('msg').oninput=e=>store.set('mum-mesaj',e.target.value);
 /* İzin verilince sayfa yenileniyor: kullanıcıya kaldığı yeri söyle */
 if(Date.now()-(+store.get('mum-izin')||0)<9e4)$('note').textContent='Mikrofona izin verdiysen "Mumu yak" düğmesine bir kez daha dokun.';
+else if(phone&&!calm)$('note').textContent='Kamera izni yalnızca kutlamada telefonun flaşı yansın diye istenir. Görüntü kaydedilmez. İzin vermezsen flaş yanmaz.';
 
 /* Mikrofon */
-function stopMic(){stream?.getTracks().forEach(t=>t.stop());stream=null;node=null}
+function stopMic(){stream?.getTracks().forEach(t=>t!==cam&&t.stop());stream=null;node=null}
+
+/* Flaş: telefonun ışığı yalnızca arka kamera açıkken yanar. Işık yoksa hiçbir şey yanıp sönmez */
+let cam=null;
+const hasTorch=()=>!!cam?.getCapabilities?.().torch;
+function stopFlash(){cam?.stop();cam=null}
+function strobe(){
+  if(calm||!hasTorch())return stopFlash();
+  /* Saniyede 2,5 yanıp sönme: ışığa duyarlılık sınırı olan 3'ün altında */
+  for(let i=0;i<15;i++)later(()=>cam?.applyConstraints({advanced:[{torch:i%2===0}]}).catch(()=>{}),i*200);
+  later(stopFlash,3000);
+}
+async function listen(){
+  const get=c=>navigator.mediaDevices.getUserMedia(c),audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  if(!phone||calm)return get({audio});
+  try{return await get({audio,video:{facingMode:'environment'}})}catch{return get({audio})}
+}
 async function light(){
-  timers.forEach(clearTimeout);timers=[];bits=[];
+  timers.forEach(clearTimeout);timers=[];bits=[];stopFlash();
   out?.gain.setTargetAtTime(0,ctx.currentTime,.05);
   ctx||=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
-  $('go').disabled=$('again').disabled=true;$('note').textContent='Mikrofon izni bekleniyor.';
+  $('go').disabled=$('again').disabled=true;$('note').textContent=phone&&!calm?'Mikrofon ve flaş için kamera izni bekleniyor.':'Mikrofon izni bekleniyor.';
   store.set('mum-izin',Date.now());hasMic=false;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    stream=await listen();cam=stream.getVideoTracks()[0]||null;
     await ctx.resume();
     node=ctx.createAnalyser();node.fftSize=2048;buf=new Float32Array(2048);
     ctx.createMediaStreamSource(stream).connect(node);hasMic=true;store.set('mum-izin','');
-  }catch(e){stopMic()}
+  }catch(e){stopMic();stopFlash()}
   $('go').disabled=$('again').disabled=false;$('note').textContent='';
   floor=.008;life=.05;push=0;litAt=performance.now();go('lit');
+  if(cam)later(()=>{if(!hasTorch())stopFlash()},3000);
   $('tip').textContent=hasMic?'Sonra telefonun alt kenarındaki mikrofona üfle.':'Mikrofon burada açılamadı. Sayfayı Safari ya da Chrome\'da aç; burada mumu parmağını alevin üstünden hızla geçirerek söndürebilirsin.';
   if(hasMic)later(()=>{if(state==='lit')$('tip').textContent='Mikrofona biraz daha yaklaş ve uzun üfle. Olmazsa parmağını alevin üstünden hızla geçir.'},14000);
 }
@@ -200,7 +218,7 @@ function blown(){
   for(let i=0;i<26;i++)later(()=>bits.push({k:'s',x:p.x+2,y:p.y,vx:(Math.random()-.3)*14,vy:-46-Math.random()*26,r:3,a:.5,t:Math.random()*6}),i*55);
   $('hail').textContent=n?`İyi ki doğdun ${n}!`:'İyi ki doğdun!';
   $('text').textContent=$('msg').value.trim()||'Nice mutlu yıllara!';
-  later(()=>{go('party');confetti();tune()},1500);
+  later(()=>{go('party');confetti();tune();strobe()},1500);
 }
 const hues=['#c8174f','#ffd23f','#1c9c8a','#fff8ef','#5b2a86'];
 let bits=[];
@@ -285,9 +303,9 @@ requestAnimationFrame(frame);
 
 $('form').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();light()};
 $('again').onclick=light;
-$('edit').onclick=()=>{timers.forEach(clearTimeout);timers=[];bits=[];out?.gain.setTargetAtTime(0,ctx.currentTime,.05);go('setup')};
-/* Uygulamadan çıkınca mikrofonu bırak */
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='lit'&&hasMic){stopMic();go('setup')}});
+$('edit').onclick=()=>{timers.forEach(clearTimeout);timers=[];bits=[];stopFlash();out?.gain.setTargetAtTime(0,ctx.currentTime,.05);go('setup')};
+/* Uygulamadan çıkınca mikrofonu ve kamerayı bırak */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(state==='lit'&&hasMic){stopMic();go('setup')}stopFlash()});
 }
 </script>
 </body>
