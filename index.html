@@ -7,9 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
 <style>
-:root{color-scheme:light;--wall:#ffc4d0;--table:#e2436e;--edge:#f7688c;--ink:#4b0a2a;--cream:#fff8ef;--creamS:#f3ddcf;--glaze:#c8174f;--glazeS:#a30f3f;--mint:#8ed8c8;--mintS:#66b9a9;--plate:#fff;--plateS:#f0c6d1;--wax:#ffd23f;--waxS:#fff}
-[data-s=lit]{--wall:#3a0d2b;--table:#25071b;--edge:#5a1a3a;--ink:#ffe9dc;--cream:#ffd9b0;--creamS:#c98a72;--glaze:#b01445;--glazeS:#740b31;--mint:#6fa392;--mintS:#3c625f;--plate:#b98a86;--plateS:#4d1b35;--wax:#ffc93a;--waxS:#fff3d6}
-[data-s=out]{--wall:#1d0616;--table:#13030e;--edge:#2c0c20;--ink:#ffe9dc;--cream:#6d4a55;--creamS:#4c2f3f;--glaze:#5a0d2c;--glazeS:#3d0820;--mint:#35504f;--mintS:#233939;--plate:#4f323f;--plateS:#260a1b;--wax:#7a6032;--waxS:#76646a}
+:root{color-scheme:light;--wall:#ffc4d0;--table:#e2436e;--edge:#f7688c;--ink:#4b0a2a;--cream:#fff8ef;--creamS:#f3ddcf;--glaze:#c8174f;--glazeS:#a30f3f;--mint:#8ed8c8;--mintS:#66b9a9;--plate:#fff;--plateS:#f0c6d1;--wax:#ffd23f;--waxS:#fff;--btn:#c8174f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--wall);color:var(--ink);font:600 17px/1.4 Grandstander,ui-rounded,"Trebuchet MS",sans-serif;overflow:hidden;transition:background .7s,color .4s;-webkit-tap-highlight-color:transparent}
@@ -27,25 +25,57 @@ form{display:grid;gap:10px}
 label{display:grid;gap:4px;text-align:left;font-size:15px}
 input{font:inherit;font-size:17px;height:46px;padding:4px 14px 0;border:2px solid #4b0a2a;border-radius:14px;background:#fff;color:#4b0a2a;width:100%}
 input::placeholder{color:#9a6379}
-button{font:inherit;font-weight:800;min-height:50px;padding:5px 22px 0;border:0;border-radius:16px;background:#c8174f;color:#fff;cursor:pointer}
+button{font:inherit;font-weight:800;min-height:50px;padding:5px 22px 0;border:0;border-radius:16px;background:var(--btn);color:#fff;cursor:pointer}
 button.alt{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;min-height:44px;font-weight:600}
 button:disabled{opacity:.65}
 :focus-visible{outline:3px solid #0d7f70;outline-offset:3px}
 [hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center}
 #tip{min-height:1.4em}
-#setup h1{font-size:clamp(28px,8.6vw,42px)}
 #wish,#party{min-height:min(236px,38vh)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+#setup h1{font-size:clamp(25px,7.4vw,34px);margin-bottom:8px}
+#setup form{gap:8px}
+#setup label{gap:2px;font-size:14px;white-space:nowrap;grid-template-columns:minmax(0,1fr)}
+@media(max-width:350px){#setup label{font-size:12px}}
+#tabs,#opts{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;position:relative;overscroll-behavior-x:contain}
+#tabs::-webkit-scrollbar,#opts::-webkit-scrollbar{display:none}
+#tabs{gap:2px}
+#tabs button{flex:none;min-height:44px;padding:4px 12px 0;background:none;color:var(--ink);font-weight:600;font-size:16px;border-radius:0;box-shadow:inset 0 -2px rgba(75,10,42,.18)}
+#tabs button[aria-selected=true]{font-weight:800;box-shadow:inset 0 -4px var(--btn)}
+#opts{gap:4px;height:98px;overflow-y:hidden;align-items:flex-start}
+#opts .opt{flex:none;width:68px;min-height:44px;padding:5px 2px 0;background:none;color:var(--ink);font-weight:600;font-size:13px;line-height:1.1;display:grid;justify-items:center;gap:5px;border-radius:12px}
+.sw{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(75,10,42,.2);font-size:24px;font-weight:800;padding-top:0}
+.big .sw{border-radius:14px;width:56px;height:56px}
+.sw svg{width:100%;height:100%;display:block}
+.opt[aria-pressed=true] .sw{box-shadow:none;outline:4px solid var(--btn);outline-offset:0}
+#tabs button:focus-visible,#opts .opt:focus-visible{outline-offset:-3px}
+@media(min-width:700px){
+  #setup form,#setup #note{width:460px;margin-inline:-30px}
+  #tabs,#opts{width:min(790px,96vw);margin:0 calc((460px - min(790px,96vw))/2);padding:0}
+  #tabs>:first-child,#opts>:first-child{margin-left:auto}#tabs>:last-child,#opts>:last-child{margin-right:auto}
+  #opts .opt{width:61px}.big .sw{width:50px;height:50px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  main{flex-direction:row}
+  .top{width:min(56%,460px);flex:none;margin:0;max-height:100%;overflow-y:auto;scrollbar-width:none;padding-top:12px}
+  #setup form,#setup #note{width:auto;margin-inline:0}
+  #tabs,#opts{width:auto;margin:0 -20px;padding:0 20px;justify-content:flex-start}
+}
 </style>
 <div class="top">
   <section id="setup">
     <h1>Doğum günü mumu</h1>
     <form id="form" autocomplete="off">
-      <label>Kimin doğum günü?<input id="name" maxlength="24" placeholder="İsim"></label>
-      <label>Mum sönünce çıkacak mesaj<input id="msg" maxlength="90" placeholder="Nice mutlu yıllara!"></label>
+      <div class="row2">
+        <label>Kimin doğum günü?<input id="name" maxlength="24" placeholder="İsim"></label>
+        <label>Kutlama mesajı<input id="msg" maxlength="90" placeholder="Nice mutlu yıllara!"></label>
+      </div>
+      <div id="tabs" role="tablist" aria-label="Pastanı tasarla"></div>
+      <div id="opts" role="tabpanel"></div>
       <button id="go">Mumu yak</button>
     </form>
-    <p id="note" role="status" style="margin-top:8px;font-size:15px"></p>
+    <p id="note" role="status" style="margin-block:6px 0;font-size:14px"></p>
   </section>
   <section id="wish" hidden>
     <h1>Bir dilek tut</h1>
@@ -54,7 +84,7 @@ button:disabled{opacity:.65}
   <section id="party" hidden>
     <h1 id="hail"></h1>
     <p id="text"></p>
-    <div class="row"><button id="again">Mumu yeniden yak</button><button id="edit" class="alt">İsmi değiştir</button></div>
+    <div class="row"><button id="again">Mumu yeniden yak</button><button id="edit" class="alt">İsmi ve pastayı değiştir</button></div>
   </section>
 </div>
 <style>
@@ -71,12 +101,10 @@ button:disabled{opacity:.65}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 </style>
 <div id="stage">
-<svg id="cake" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ortasında tek mum olan iki katlı doğum günü pastası">
+<svg id="cake" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ortasında tek mum olan doğum günü pastası">
   <defs>
     <radialGradient id="g"><stop offset="0" stop-color="#ffb45e" stop-opacity=".75"/><stop offset=".35" stop-color="#ff7f56" stop-opacity=".32"/><stop offset="1" stop-color="#ff5a6a" stop-opacity="0"/></radialGradient>
     <linearGradient id="f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".55" stop-color="#ffb01f"/><stop offset="1" stop-color="#ffd95a"/></linearGradient>
-    <clipPath id="t1"><path d="M105 208V288A95 20 0 0 0 295 288V208A95 20 0 0 0 105 208Z"/></clipPath>
-    <clipPath id="t2"><path d="M48 300V396A152 30 0 0 0 352 396V300A152 30 0 0 0 48 300Z"/></clipPath>
     <clipPath id="wx"><path d="M190 112Q200 106 210 112V210Q200 215 190 210Z"/></clipPath>
   </defs>
   <rect x="-2000" y="392" width="4400" height="1400" fill="var(--table)"/>
@@ -85,23 +113,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   <ellipse cx="206" cy="428" rx="192" ry="30" fill="#000" opacity=".16"/>
   <ellipse cx="200" cy="414" rx="188" ry="32" fill="var(--plateS)"/>
   <ellipse cx="200" cy="408" rx="188" ry="32" fill="var(--plate)"/>
-  <g clip-path="url(#t2)">
-    <rect x="40" y="260" width="320" height="180" fill="var(--mint)"/>
-    <path d="M285 260H360V440H250Q292 380 285 260Z" fill="var(--mintS)"/>
-  </g>
-  <g id="beads" fill="var(--cream)" stroke="var(--creamS)" stroke-width="1.5"></g>
-  <ellipse cx="200" cy="300" rx="152" ry="30" fill="var(--cream)"/>
-  <path d="M48 300A152 30 0 0 0 352 300V318Q346 336 336 322Q326 316 320 336Q312 356 300 334Q290 326 280 340Q270 372 256 345Q244 334 232 348Q220 366 208 346Q196 338 184 350Q172 380 158 346Q146 336 134 344Q122 360 112 336Q102 326 92 334Q82 352 72 326Q60 322 56 326Q48 322 48 300Z" fill="var(--cream)"/>
-  <ellipse cx="204" cy="300" rx="106" ry="22" fill="var(--creamS)"/>
-  <g clip-path="url(#t1)">
-    <rect x="100" y="180" width="200" height="140" fill="var(--cream)"/>
-    <path d="M252 180H300V320H232Q258 270 252 180Z" fill="var(--creamS)"/>
-  </g>
-  <path d="M105 208A95 20 0 0 1 295 208V224Q290 240 282 228Q274 222 268 238Q260 262 250 238Q240 230 230 242Q222 256 212 240Q202 234 192 246Q182 274 170 244Q160 234 150 240Q140 254 132 234Q124 226 118 232Q105 238 105 208Z" fill="var(--glaze)"/>
-  <path d="M252 226Q274 224 295 208V224Q290 240 282 228Q274 222 268 238Q260 262 250 238Z" fill="var(--glazeS)"/>
-  <ellipse cx="200" cy="207" rx="88" ry="16" fill="var(--glaze)"/>
-  <path d="M124 203Q150 192 184 193" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".28"/>
-  <g id="cherries"></g>
+  <g id="body"></g>
   <ellipse cx="205" cy="211" rx="17" ry="4.5" fill="var(--glazeS)"/>
   <g id="candle" clip-path="url(#wx)">
     <rect x="186" y="100" width="28" height="120" fill="var(--wax)"/>
@@ -120,18 +132,153 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 const $=i=>document.getElementById(i),B=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(pointer:coarse)').matches;
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
-/* Pasta süsleri */
-let h='';
-for(let i=0;i<=22;i++){const a=Math.PI*i/22,x=200-154*Math.cos(a),y=398+30*Math.sin(a);h+=`<circle cx="${x}" cy="${y}" r="10"/>`}
-$('beads').innerHTML=h;h='';
-for(const [x,y] of [[70,302],[104,315],[296,315],[330,302]])h+=`<ellipse cx="${x+3}" cy="${y+9}" rx="13" ry="4" fill="var(--creamS)"/><path d="M${x} ${y-8}Q${x+2} ${y-24} ${x+11} ${y-29}" fill="none" stroke="var(--mintS)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="11" fill="var(--glaze)"/><path d="M${x+4} ${y-10}A11 11 0 0 1 ${x-4} ${y+10}A15 15 0 0 0 ${x+4} ${y-10}Z" fill="var(--glazeS)"/><circle cx="${x-4}" cy="${y-4}" r="2.6" fill="#fff" opacity=".7"/>`;
-$('cherries').innerHTML=h;
-
 /* Durum */
 let state='setup',life=0,lean=0,push=0,litAt=0,hasMic=false,ctx,stream,node,buf,floor=.008,out,last=0,timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const hues=['#c8174f','#ffd23f','#1c9c8a','#fff8ef','#5b2a86'];
+/* Pasta seçenekleri */
+const KEK={nane:['Nane','#8ed8c8'],vanilya:['Vanilya','#ffe3a3'],cikolata:['Çikolata','#7a4630'],cilek:['Çilek','#f79ab0'],limon:['Limon','#ffe066'],gok:['Gökyüzü','#8cc8f2'],lavanta:['Lavanta','#b9a2ea'],fistik:['Fıstık','#b5d27a'],kadife:['Kadife','#b3263a'],portakal:['Portakal','#ffb069'],gece:['Gece','#33448f'],beyaz:['Beyaz','#fffaf2']};
+const KREMA={krem:['Krem','#fff8ef'],pembe:['Pembe','#ffd0dc'],sari:['Sarı','#fff0a8'],nane:['Nane','#c9f0e4'],mavi:['Mavi','#cfe6fb'],lila:['Lila','#e2d6fb'],karamel:['Karamel','#e9b872'],sutlu:['Sütlü','#9a6040'],bitter:['Bitter','#4f2e23']};
+const SOS={visne:['Vişne','#c8174f'],cikolata:['Çikolata','#5a2d1c'],karamel:['Karamel','#c9781f'],cilek:['Çilek','#f0668c'],mersin:['Mersin','#4a3fa3'],bogurtlen:['Böğürtlen','#7d2a78'],mavi:['Mavi','#2a86d1'],fistik:['Fıstık','#6f9c2e'],limon:['Limon','#f7c531'],beyaz:['Beyaz','#fff6e6']};
+const MUM={sari:['Sarı','#ffd23f'],pembe:['Pembe','#ff7fa5'],kirmizi:['Kırmızı','#e0263f'],turuncu:['Turuncu','#ff8f33'],yesil:['Yeşil','#3fb56a'],mavi:['Mavi','#3d94e6'],mor:['Mor','#8a55d1'],siyah:['Siyah','#4a3f52']};
+/* duvar, masa, masa kenarı, düğme, mum ışığındaki gece rengi */
+const FON={pembe:['Pembe','#ffc4d0','#e2436e','#f7688c','#c8174f','#3a0d2b'],seftali:['Şeftali','#ffd9c0','#ee7b4d','#ff9a70','#b8401a','#3d1712'],sari:['Sarı','#ffeaa6','#f0b429','#ffcb52','#8a5300','#35220a'],elma:['Elma','#dff0b8','#7da836','#9cc757','#46661a','#1c2b0d'],nane:['Nane','#c4efe2','#2fa58f','#55c4ae','#0d6b60','#0c2f2c'],mavi:['Mavi','#c3e2fb','#3f87d6','#66a7ee','#1c4fa8','#0d1f3f'],lavanta:['Lavanta','#dccffa','#7d5cc9','#9c7fe2','#5b2a86','#24124a'],krem:['Krem','#f8ead8','#b98358','#d3a077','#7a3b1e','#2e1a14']};
+const SEKIL={tek:['Tek katlı'],iki:['İki katlı'],uc:['Üç katlı'],kare:['Kare'],kap:['Cupcake']};
+const DESEN={duz:['Düz'],puan:['Puantiye'],cizgi:['Çizgili'],kare:['Kareli'],kalp:['Kalpli'],yildiz:['Yıldızlı']};
+const star=(R,r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;d+=(i?'L':'M')+(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}return d+'Z'};
+const heart='M0 11C-16 0 -12 -12 -5 -11Q-1 -11 0 -6Q1 -11 5 -11C12 -12 16 0 0 11Z';
+const ball='<path d="M4 -10A11 11 0 0 1 -4 10A15 15 0 0 0 4 -10Z" fill="var(--taS)"/><circle cx="-4" cy="-4" r="2.6" fill="#fff" opacity=".6"/>';
+const berry=(x,y)=>`<circle cx="${x}" cy="${y}" r="7.5" fill="var(--ta)"/><circle cx="${x}" cy="${y-2}" r="2.6" fill="var(--taS)"/>`;
+/* ad, ana renk, ikinci renk, çizim */
+const SUS={
+  kiraz:['Kiraz','#c8174f','#5fae62','<path d="M0 -8Q2 -24 11 -29" fill="none" stroke="var(--tb)" stroke-width="2.5" stroke-linecap="round"/><circle r="11" fill="var(--ta)"/>'+ball],
+  cilek:['Çilek','#e8263f','#4fa35a','<path d="M0 13Q-13 3 -12 -5Q-9 -11 0 -9Q9 -11 12 -5Q13 3 0 13Z" fill="var(--ta)"/><path d="M0 13Q13 3 12 -5Q10 -10 5 -9.5Q9 1 0 13Z" fill="var(--taS)"/><path d="M0 -5L-10 -9L-4 -11L0 -17L4 -11L10 -9Z" fill="var(--tb)"/><g fill="#ffe9a8" opacity=".85"><circle cx="-6" cy="-1" r="1.2"/><circle cx="0" cy="1" r="1.2"/><circle cx="-3" cy="6" r="1.2"/><circle cx="5" cy="-2" r="1.2"/></g>'],
+  mersin:['Yaban mersini','#4b5bb8','#4fa35a','<path d="M4 -10Q12 -20 18 -12Q12 -7 4 -10Z" fill="var(--tb)"/>'+berry(-7,4)+berry(7,4)+berry(0,-5)],
+  truf:['Trüf','#7a4630','#ffe9cf','<circle r="11" fill="var(--ta)"/>'+ball+'<path d="M-9 -3Q-4 -10 0 -3T8 -5M-9 4Q-4 -2 0 4T8 2" fill="none" stroke="var(--tb)" stroke-width="2" stroke-linecap="round"/>'],
+  makaron:['Makaron','#f59ab5','#fff3e0','<rect x="-14" y="-9" width="28" height="9" rx="5" fill="var(--ta)"/><rect x="-13" y="3" width="26" height="8" rx="4" fill="var(--taS)"/><rect x="-12" y="-1" width="24" height="5" rx="2" fill="var(--tb)"/>'],
+  kalp:['Kalp','#ff5c8a','#ffffff',`<path d="${heart}" fill="var(--ta)"/><path d="M0 11C16 0 12 -12 6 -11Q11 -2 0 11Z" fill="var(--taS)"/>`],
+  yildiz:['Yıldız','#ffc52e','#ffffff',`<path d="${star(14,6.5)}" fill="var(--ta)" stroke="var(--taS)" stroke-width="1.5" stroke-linejoin="round"/>`],
+  cicek:['Çiçek','#ffffff','#ffc52e',[0,1,2,3,4].map(i=>`<circle cx="${(7*Math.sin(i*1.2566)).toFixed(1)}" cy="${(-7*Math.cos(i*1.2566)).toFixed(1)}" r="5.8" fill="var(--ta)" stroke="var(--taS)" stroke-width="1"/>`).join('')+'<circle r="4.2" fill="var(--tb)"/>'],
+  seker:['Renkli şeker','#ff7fa5','#3d94e6',''],
+  yok:['Süssüz','#c8174f','#5fae62','']
+};
+const SETS={
+  klasik:['Klasik','iki','nane','krem','visne','duz','kiraz','sari','pembe'],
+  cikolata:['Çikolata','uc','cikolata','sutlu','beyaz','duz','cilek','kirmizi','krem'],
+  deniz:['Deniz','iki','gok','krem','mavi','cizgi','yildiz','turuncu','mavi'],
+  unicorn:['Unicorn','uc','lavanta','pembe','cilek','yildiz','seker','mor','lavanta'],
+  cilekli:['Çilekli','tek','cilek','krem','visne','kalp','cilek','pembe','pembe'],
+  limonata:['Limonata','kap','limon','krem','limon','cizgi','cicek','yesil','elma'],
+  karamel:['Karamel','kare','vanilya','karamel','karamel','duz','truf','sari','seftali'],
+  gece:['Gece','iki','gece','lila','mersin','yildiz','yildiz','sari','lavanta'],
+  bahar:['Bahar','uc','fistik','krem','cilek','puan','cicek','pembe','nane'],
+  kadife:['Kadife','tek','kadife','krem','beyaz','duz','kalp','kirmizi','krem'],
+  parti:['Parti','kap','portakal','mavi','bogurtlen','puan','seker','mavi','sari']
+};
+const KEYS=['sekil','kek','krema','sos','desen','sus','mum','fon'],LISTS={sekil:SEKIL,kek:KEK,krema:KREMA,sos:SOS,desen:DESEN,sus:SUS,mum:MUM,fon:FON};
+const preset=k=>Object.fromEntries(KEYS.map((x,i)=>[x,SETS[k][i+1]]));
+let D=preset('klasik');
+try{const s=JSON.parse(store.get('mum-pasta')||'{}');for(const k of KEYS)if(Object.hasOwn(LISTS[k],s[k]))D[k]=s[k]}catch{}
+
+/* Renkler: seçilen renkler mum ışığında ve karanlıkta kendiliğinden koyulaşır */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lum=c=>(c[0]*.3+c[1]*.59+c[2]*.11)/255;
+const tint=(c,m)=>`rgb(${c.map((v,i)=>Math.min(255,Math.round(v*(m[i]??m))))})`;
+const TONE={lit:[[.95,.84,.74],[.8,.64,.58]],out:[[.42,.33,.37],[.33,.24,.3]]};
+function colours(el,d,s){
+  const [m,ms]=TONE[s]||[[1,1,1],[1,1,1]],dark=s in TONE,F=FON[d.fon],T=SUS[d.sus],night=rgb(F[5]),k=s==='out'?.5:1,set=(n,v)=>el.style.setProperty('--'+n,v);
+  const duo=(n,hex)=>{const c=rgb(hex),f=.8+.13*lum(c);set(n,tint(c,m));set(n+'S',tint(c.map((v,i)=>v*f*[1.02,.97,.98][i]),ms))};
+  duo('cream',KREMA[d.krema][1]);duo('mint',KEK[d.kek][1]);duo('glaze',SOS[d.sos][1]);duo('ta',T[1]);
+  set('tb',tint(rgb(T[2]),m));set('wax',tint(rgb(MUM[d.mum][1]),m));set('waxS',tint([255,255,255],m));
+  /* Desen, üzerinde durduğu kattan yeterince farklı ilk renkle çizilir */
+  const far=body=>{const b=rgb(body);return tint([KREMA[d.krema][1],SOS[d.sos][1],'#ffffff',MUM[d.mum][1]].map(rgb).find(c=>Math.hypot(...c.map((v,i)=>v-b[i]))>70),m)};
+  set('pm',far(KEK[d.kek][1]));set('pc',far(KREMA[d.krema][1]));
+  set('wall',dark?tint(night,k):F[1]);set('table',dark?tint(night,.64*k):F[2]);set('edge',dark?tint(night,1.5*k):F[3]);
+  set('btn',F[4]);set('ink',dark?'#ffe9dc':'#4b0a2a');
+  set('plate',s==='lit'?'#b98a86':s==='out'?'#4f323f':'#ffffff');set('plateS',dark?tint(night,1.35*k):tint(rgb(F[1]),.92));
+}
+
+/* Pasta çizimi */
+const LEN=[.55,.95,.4,1,.6,.3,.85,.5,.75,.35,.9,.45];
+function drips(l,r,edge,n,a,max){ /* sağdan sola yumuşak damlalar */
+  const w=(r-l)/n,k=w*.27;let x=r,y=edge(r)+a,d=`V${y.toFixed(1)}`;
+  for(let i=0;i<n;i++){
+    const xt=x-w/2,yt=edge(xt)+a+LEN[(i*5+n)%12]*max,x2=i===n-1?l:x-w,y2=edge(x2)+a*(i===n-1?1:.8);
+    d+=`C${(x-k).toFixed(1)} ${y.toFixed(1)} ${(xt+k).toFixed(1)} ${yt.toFixed(1)} ${xt.toFixed(1)} ${yt.toFixed(1)}C${(xt-k).toFixed(1)} ${yt.toFixed(1)} ${(x2+k).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    x=x2;y=y2;
+  }
+  return d+'Z';
+}
+const beads=(f,n)=>{let h='<g fill="var(--cream)" stroke="var(--creamS)" stroke-width="1.5">';for(let i=0;i<=n;i++){const [x,y]=f(i/n);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>`}return h+'</g>'};
+const PAT={
+  puan:f=>`<circle cx="7" cy="7" r="4" fill="${f}"/><circle cx="21" cy="21" r="4" fill="${f}"/>`,
+  cizgi:f=>`<rect width="12" height="28" fill="${f}"/>`,
+  kare:f=>`<rect width="14" height="28" fill="${f}" opacity=".5"/><rect width="28" height="14" fill="${f}" opacity=".5"/>`,
+  kalp:f=>`<path transform="translate(14 14) scale(.62)" d="${heart}" fill="${f}"/>`,
+  yildiz:f=>`<path transform="translate(14 14)" d="${star(8,3.7)}" fill="${f}"/>`
+};
+const pats=(d,p)=>d==='duz'?'':['m','c'].map(b=>`<pattern id="${p}p${b}" width="28" height="28" patternUnits="userSpaceOnUse">${PAT[d](`var(--p${b})`)}</pattern>`).join('');
+/* gövde: m = pasta rengi, c = krema rengi */
+const skin=(d,p,b)=>`<rect width="400" height="480" fill="var(--${b==='m'?'mint':'cream'})"/>`+(d==='duz'?'':`<rect width="400" height="480" fill="url(#${p}p${b})" opacity=".8"/>`);
+function tier(d,p,{y,rx,ry,b,body,drip,n,max}){
+  const l=200-rx,r=200+rx,id=p+y,edge=x=>y+ry*Math.sqrt(Math.max(0,1-((x-200)/rx)**2)),s=body==='m'?'mint':'cream';
+  return `<clipPath id="${id}"><path d="M${l} ${y}V${b}A${rx} ${ry} 0 0 0 ${r} ${b}V${y}A${rx} ${ry} 0 0 0 ${l} ${y}Z"/></clipPath><clipPath id="${id}d"><path d="M${l} ${y}A${rx} ${ry} 0 0 1 ${r} ${y}${drips(l,r,edge,n,ry*.45,max)}"/></clipPath>
+<g clip-path="url(#${id})">${skin(d,p,body)}<path d="M${200+rx*.56} ${y}H${r}V${b+ry}H${200+rx*.34}Q${200+rx*.64} ${(y+b)/2+ry} ${200+rx*.56} ${y}Z" fill="var(--${s}S)" opacity="${d==='duz'?1:.55}"/></g>
+<g clip-path="url(#${id}d)"><rect width="400" height="480" fill="var(--${drip})"/><path d="M${200+rx*.55} ${y}H${r}V${b}H${200+rx*.48}Z" fill="var(--${drip}S)"/></g>
+<ellipse cx="200" cy="${y-1}" rx="${rx*.94}" ry="${ry*.82}" fill="var(--${drip})"/><path d="M${200-rx*.8} ${y-ry*.22}Q${200-rx*.55} ${y-ry*.68} ${200-rx*.2} ${y-ry*.68}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>`;
+}
+const shade=(y,rx,ry,c)=>`<ellipse cx="204" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--${c}S)"/>`;
+const ring=(rx,ry,y,n)=>beads(t=>[200-rx*Math.cos(Math.PI*t),y+ry*Math.sin(Math.PI*t)],n);
+/* svg gövdesi, süs yerleri, renkli şekerlerin serpildiği yüzeyler [y,rx,ry,iç boşluk] */
+const FORMS={
+  tek:(d,p)=>[tier(d,p,{y:208,rx:150,ry:30,b:396,body:'m',drip:'glaze',n:10,max:52})+ring(152,30,398,22),[[82,200],[116,212],[153,218],[247,218],[284,212],[318,200]],[[208,140,24,.2]]],
+  iki:(d,p)=>[tier(d,p,{y:300,rx:152,ry:30,b:396,body:'m',drip:'cream',n:10,max:32})+ring(154,30,398,22)+shade(300,106,22,'cream')+tier(d,p,{y:208,rx:95,ry:20,b:288,body:'c',drip:'glaze',n:7,max:32}),[[70,302],[104,315],[296,315],[330,302]],[[207,86,15,.3],[300,146,26,.78]]],
+  uc:(d,p)=>[tier(d,p,{y:334,rx:156,ry:30,b:398,body:'c',drip:'glaze',n:11,max:22})+ring(158,30,400,24)+shade(334,124,24,'glaze')+tier(d,p,{y:270,rx:113,ry:23,b:326,body:'m',drip:'cream',n:8,max:22})+shade(270,80,17,'cream')+tier(d,p,{y:208,rx:71,ry:15,b:262,body:'c',drip:'glaze',n:6,max:24}),[[106,268],[294,268],[62,331],[92,346],[308,346],[338,331]],[[207,64,11,.35],[270,108,20,.76],[334,150,26,.82]]],
+  kare:(d,p)=>{const y=226,t=`M92 190H308L338 ${y}`;return[`<clipPath id="${p}k"><path d="M62 ${y}H338V400H62Z"/></clipPath><clipPath id="${p}kd"><path d="${t}${drips(62,338,()=>y,10,9,46)}"/></clipPath><g clip-path="url(#${p}k)">${skin(d,p,'m')}<path d="M296 ${y}H338V400H272Q300 320 296 ${y}Z" fill="var(--mintS)" opacity="${d==='duz'?1:.55}"/></g><g clip-path="url(#${p}kd)"><rect width="400" height="480" fill="var(--glaze)"/><path d="M62 ${y}H338V300H62Z" fill="var(--glazeS)" opacity=".35"/><path d="M294 ${y}H338V300H290Z" fill="var(--glazeS)"/></g>`+beads(t=>[62+276*t,402],16),[[92,210],[126,214],[274,214],[308,210]],[[208,112,13,.25]]]},
+  kap:(d,p)=>{
+    const lay=(y,rx,ry)=>`<ellipse cx="200" cy="${y+5}" rx="${rx}" ry="${ry}" fill="var(--creamS)"/><ellipse cx="${200-rx*.03}" cy="${y-1}" rx="${rx*.97}" ry="${ry*.9}" fill="var(--cream)"/>`;
+    let f='';for(let i=0;i<9;i++){const a=90+i*25.5;f+=`<path d="M${a} 300H${a+11}L${200+(a+11-200)*.74} 420H${200+(a-200)*.74}Z" fill="var(--mintS)" opacity=".7"/>`}
+    const y=212,e=x=>y+12*Math.sqrt(Math.max(0,1-((x-200)/50)**2));
+    return[`<clipPath id="${p}w"><path d="M84 306L114 398Q200 424 286 398L316 306Z"/></clipPath><clipPath id="${p}wd"><path d="M150 ${y}A50 14 0 0 1 250 ${y}${drips(150,250,e,5,5,30)}"/></clipPath><g clip-path="url(#${p}w)">${skin(d,p,'m')}${f}</g>${lay(306,128,32)}${lay(274,102,29)}${lay(242,75,25)}<g clip-path="url(#${p}wd)"><rect width="400" height="480" fill="var(--glaze)"/><path d="M228 ${y}H260V270H224Z" fill="var(--glazeS)"/></g><ellipse cx="200" cy="${y-1}" rx="46" ry="10" fill="var(--glaze)"/>`,[[92,298],[148,312],[252,312],[308,298],[122,264],[278,264]],[[242,68,18,.72],[274,95,20,.78],[306,120,22,.8]]]}
+};
+function cake(d,p){
+  const [body,spots,areas]=FORMS[d.sekil](d.desen,p),T=SUS[d.sus];let h=pats(d.desen,p)+body;
+  if(d.sus==='seker'){
+    const cs=['wax','mint','ta','tb','waxS'];
+    areas.forEach(([y,rx,ry,hole],j)=>{for(let i=0;i<34;i++){const a=j?Math.PI*(.02+.96*((i*.618)%1)):i*2.4,q=hole+(1-hole)*Math.sqrt((i*.377+.1)%1),x=200+rx*q*Math.cos(a),v=y+ry*q*Math.sin(a);h+=`<path transform="translate(${x.toFixed(1)} ${v.toFixed(1)}) rotate(${i*67%180})" d="M-3.5 0H3.5" stroke="var(--${cs[i%5]})" stroke-width="3.6" stroke-linecap="round"/>`}});
+  }else if(T[3])for(const [x,y] of spots)h+=`<ellipse cx="${x+3}" cy="${y+10}" rx="13" ry="4" opacity=".16"/><g transform="translate(${x} ${y})">${T[3]}</g>`;
+  return h;
+}
+const still='<g><rect x="190" y="110" width="20" height="100" rx="3" fill="var(--wax)"/><path d="M190 132L210 120V134L190 146ZM190 162L210 150V164L190 176Z" fill="var(--waxS)"/><path d="M200 104Q184 84 200 60Q216 84 200 104Z" fill="#ff9d1f"/></g>';
+const mini=(d,p,own)=>{const e=document.createElement('div');if(own)colours(e,d,'setup');return `<svg viewBox="20 50 360 400" aria-hidden="true" style="${e.style.cssText}"><ellipse cx="200" cy="408" rx="180" ry="30" fill="var(--plate)"/>${cake(d,p)}${still}</svg>`};
+function paint(all){
+  colours(B,D,state);if(all)$('body').innerHTML=cake(D,'c');
+  hues[0]=SOS[D.sos][1];hues[1]=MUM[D.mum][1];hues[2]=KEK[D.kek][1];hues[3]=KREMA[D.krema][1];
+}
+
+/* Seçim ekranı */
+const TABS={hazir:'Hazır',sekil:'Şekil',kek:'Pasta',krema:'Krema',sos:'Sos',desen:'Desen',sus:'Süs',mum:'Mum',fon:'Arka plan'};
+let tab='hazir';
+$('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button type="button" role="tab" id="t-${k}" data-t="${k}" aria-controls="opts">${n}</button>`).join('');
+const same=k=>KEYS.every((x,i)=>D[x]===SETS[k][i+1]);
+function opts(keep){
+  const o=$('opts'),left=o.scrollLeft,L=tab==='hazir'?SETS:LISTS[tab];
+  const pic=(k,v)=>tab==='hazir'?mini(preset(k),'h'+k,1):tab==='sekil'?mini({...D,sekil:k},'s'+k):tab==='desen'?`<svg viewBox="0 0 56 56" aria-hidden="true">${pats(k,'d'+k)}${skin(k,'d'+k,'m')}</svg>`:tab==='sus'?(k==='yok'?'<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-9 9L9 -9" stroke="#4b0a2a" stroke-width="3" stroke-linecap="round"/></svg>':k==='seker'?'<svg viewBox="-20 -20 40 40" aria-hidden="true" stroke-width="4" stroke-linecap="round"><path d="M-11 -6L-6 -10" stroke="#ff7fa5"/><path d="M4 -10L10 -7" stroke="#3d94e6"/><path d="M-3 0H4" stroke="#ffb400"/><path d="M-11 7L-7 11" stroke="#3fb56a"/><path d="M6 10L11 5" stroke="#8a55d1"/></svg>':`<svg viewBox="-20 -24 40 40" aria-hidden="true" style="--ta:${v[1]};--taS:${tint(rgb(v[1]),.82)};--tb:${v[2]}">${v[3]}</svg>`):'';
+  o.innerHTML=(tab==='hazir'?'<button type="button" class="opt" data-v="?"><span class="sw">?</span>Şaşırt beni</button>':'')+Object.entries(L).map(([k,v])=>`<button type="button" class="opt" data-v="${k}" aria-pressed="${tab==='hazir'?same(k):D[tab]===k}"><span class="sw"${['kek','krema','sos','mum','fon'].includes(tab)?` style="background:${v[1]}"`:''}>${pic(k,v)}</span>${v[0]}</button>`).join('');
+  o.className=tab==='hazir'||tab==='sekil'?'big':'';o.setAttribute('aria-labelledby','t-'+tab);
+  for(const b of $('tabs').children){const on=b.dataset.t===tab;b.setAttribute('aria-selected',on)}
+  const on=o.querySelector('[aria-pressed=true]');
+  o.scrollLeft=keep?left:on?on.offsetLeft-o.clientWidth/2+on.offsetWidth/2:0;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;opts();$('tabs').scrollTo({left:b.offsetLeft-$('tabs').clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})};
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
+  if(v==='?')for(const k of KEYS){const a=Object.keys(LISTS[k]);D[k]=a[Math.random()*a.length|0]}
+  else if(tab==='hazir')D=preset(v);else D[tab]=v;
+  store.set('mum-pasta',JSON.stringify(D));paint(tab==='hazir'||['sekil','desen','sus'].includes(tab));opts(true);
+  $('opts').querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true});
+};
 function go(s){
-  state=s;B.dataset.s=s;
+  state=s;colours(B,D,s);B.dataset.s=s;
   $('setup').hidden=s!=='setup';$('wish').hidden=s!=='lit'&&s!=='out';$('party').hidden=s!=='party';
 }
 $('name').value=store.get('mum-isim');$('msg').value=store.get('mum-mesaj');
@@ -139,7 +286,7 @@ $('name').oninput=e=>store.set('mum-isim',e.target.value);
 $('msg').oninput=e=>store.set('mum-mesaj',e.target.value);
 /* İzin verilince sayfa yenileniyor: kullanıcıya kaldığı yeri söyle */
 if(Date.now()-(+store.get('mum-izin')||0)<9e4)$('note').textContent='Mikrofona izin verdiysen "Mumu yak" düğmesine bir kez daha dokun.';
-else if(phone&&!calm)$('note').textContent='Kamera izni yalnızca kutlamada telefonun flaşı yansın diye istenir. Görüntü kaydedilmez. İzin vermezsen flaş yanmaz.';
+else if(phone&&!calm)$('note').textContent='Kamera izni yalnızca kutlamadaki flaş içindir. Görüntü kaydedilmez.';
 
 /* Mikrofon */
 function stopMic(){stream?.getTracks().forEach(t=>t!==cam&&t.stop());stream=null;node=null;
@@ -223,7 +370,6 @@ function blown(){
   $('text').textContent=$('msg').value.trim()||'Nice mutlu yıllara!';
   later(()=>{go('party');confetti();tune();strobe()},1500);
 }
-const hues=['#c8174f','#ffd23f','#1c9c8a','#fff8ef','#5b2a86'];
 let bits=[];
 const rnd=(a,b)=>a+Math.random()*(b-a),hue=()=>hues[Math.random()*5|0];
 function rain(n){
@@ -331,6 +477,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
+paint(true);opts();
 $('form').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();light()};
 $('again').onclick=light;
 $('edit').onclick=()=>{timers.forEach(clearTimeout);timers=[];bits=[];stopFlash();hush();go('setup')};
