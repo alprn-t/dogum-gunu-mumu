@@ -142,7 +142,10 @@ if(Date.now()-(+store.get('mum-izin')||0)<9e4)$('note').textContent='Mikrofona i
 else if(phone&&!calm)$('note').textContent='Kamera izni yalnızca kutlamada telefonun flaşı yansın diye istenir. Görüntü kaydedilmez. İzin vermezsen flaş yanmaz.';
 
 /* Mikrofon */
-function stopMic(){stream?.getTracks().forEach(t=>t!==cam&&t.stop());stream=null;node=null}
+function stopMic(){stream?.getTracks().forEach(t=>t!==cam&&t.stop());stream=null;node=null;
+  /* Açık kalan ses bağlantısı iPhone'u arama modunda tutar ve melodi ahizeden çalar */
+  if(ready&&ctx){ctx.close().catch(()=>{});ctx=out=null}
+}
 
 /* Flaş: telefonun ışığı yalnızca arka kamera açıkken yanar. Işık yoksa hiçbir şey yanıp sönmez */
 let cam=null;
@@ -213,7 +216,7 @@ addEventListener('pointerup',()=>px=null);
 
 /* Söndü */
 function blown(){
-  stopMic();life=0;go('out');$('tip').textContent='';
+  stopMic();session('playback');life=0;go('out');$('tip').textContent='';
   const p=$('wick').getBoundingClientRect(),n=$('name').value.trim();
   for(let i=0;i<26;i++)later(()=>bits.push({k:'s',x:p.x+2,y:p.y,vx:(Math.random()-.3)*14,vy:-46-Math.random()*26,r:3,a:.5,t:Math.random()*6}),i*55);
   $('hail').textContent=n?`İyi ki doğdun ${n}!`:'İyi ki doğdun!';
@@ -286,7 +289,7 @@ function synth(){
   ctx.resume();out=ctx.createGain();out.gain.value=.32;out.connect(ctx.destination);notes(ctx,out,ctx.currentTime+.15);
 }
 function tune(){
-  session('playback');
+  session('auto');session('playback');
   if(!ready)return synth();
   song.muted=false;song.currentTime=0;song.play().catch(e=>{if(e.name!=='AbortError'&&state==='party')synth()});
 }
